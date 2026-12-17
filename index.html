@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptWeld — Weld Your Prompt | Precision AI Prompt Compiler</title>
+    <meta name="description" content="Weld your prompt. PromptWeld compiles raw intent into deterministic, production-grade prompts for Claude, ChatGPT, Gemini, Midjourney, Stable Diffusion, and DALL-E. 35 free welds daily.">
+    <meta name="keywords" content="PromptWeld, prompt engineering, AI prompt compiler, ChatGPT prompt optimizer, Claude XML prompts, Gemini prompts, Midjourney prompt builder, developer tools">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <meta name="author" content="IamNotWinterYT">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://promptify-ai.github.io/">
+    <meta property="og:title" content="PromptWeld — Weld Your Prompt">
+    <meta property="og:description" content="Precision AI prompt compiler for developers. Transform raw ideas into structured, model-specific prompts for Claude, ChatGPT, Gemini, and Midjourney.">
+
+    <!-- Google Search Console -->
+    <meta name="google-site-verification" content="rR3AAzaXK403kc1Tcy3VDTRgM_oDfAgQjU7pgL4Syuw">
+
+    <!-- Instant Flicker-Free Theme Initialization (Pre-Paint) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('pw_theme');
+                var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <!-- Google Fonts: Space Grotesk, IBM Plex Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. TUNGSTEN & CARBON FOUNDRY — DESIGN TOKENS (DUAL THEME)
+           ========================================================================== */
+        :root,
+        [data-theme="dark"] {
+            color-scheme: dark;
+
+            /* Surfaces — Hex Fallbacks */
+            --bg-canvas: #0d0c0a;
+            --bg-recessed: #070605;
+            --bg-surface: #171512;
+            --bg-elevated: #211e1b;
+
+            /* OKLCH Precision Overrides */
+            --bg-canvas: oklch(0.155 0.005 75);
+            --bg-recessed: oklch(0.125 0.004 75);
+            --bg-surface: oklch(0.195 0.006 75);
+            --bg-elevated: oklch(0.238 0.007 75);
+
+            /* Borders (WCAG 1.4.11 Non-Text Contrast Compliant) */
+            --border-subtle: #2d2b28;
+            --border-control: #6b6761;
+            --border-strong: #87827b;
+
+            /* Typography */
+            --text-primary: #ebe9e6;
+            --text-secondary: #bebab5;
+            --text-muted: #9b9893;
+
+            /* Brand Accent: Welding Arc Amber */
+            --accent: #f6921e;
+            --accent-hover: #fca746;
+            --accent-text: #ffaa4e;
+            --accent-ink: #110b06;
+            --accent-tint: rgba(246, 146, 30, 0.12);
+
+            /* Semantic Status */
+            --status-ok: #5ec981;
+            --status-ok-tint: rgba(94, 201, 129, 0.12);
+            --status-err: #fa6c69;
+            --status-err-tint: rgba(250, 108, 105, 0.12);
+
+            /* Concentric Radius Scale */
+            --r-sm: 4px;
+            --r-md: 8px;
+            --r-lg: 12px;
+
+            /* Typography Families */
+            --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+            /* Motion */
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --dur-fast: 140ms;
+            --dur-base: 220ms;
+        }
+
+        [data-theme="light"] {
+            color-scheme: light;
+
+            /* Light Studio Surfaces */
+            --bg-canvas: #f6f4f1;
+            --bg-recessed: #edebe8;
+            --bg-surface: #fdfcfb;
+            --bg-elevated: #ffffff;
+
+            /* Borders */
+            --border-subtle: #dbd9d5;
+            --border-control: #827e79;
+            --border-strong: #625e59;
+
+            /* Typography */
+            --text-primary: #171512;
+            --text-secondary: #46433f;
+            --text-muted: #65615d;
+
+            /* Brand Accent: Forge Copper */
+            --accent: #b94d1b;
+            --accent-hover: #a13e17;
+            --accent-text: #ab4514;
+            --accent-ink: #fcfcfa;
+            --accent-tint: rgba(185, 77, 27, 0.1);
+
+            /* Semantic Status */
+            --status-ok: #1b7f43;
+            --status-ok-tint: rgba(27, 127, 67, 0.1);
+            --status-err: #c4302b;
+            --status-err-tint: rgba(196, 48, 43, 0.1);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE STYLES
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 72px;
+            interpolate-size: allow-keywords;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 15px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* ==========================================================================
+           3. QUIET STICKY SOLID HEADER (ZERO BLUR)
+           ========================================================================== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--bg-canvas);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            color: var(--accent);
+        }
+
+        .primary-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: var(--r-sm);
+            white-space: nowrap;
+            transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .nav-link:hover {
+                color: var(--text-primary);
+                background-color: var(--bg-surface);
+            }
+        }
+
+        .nav-link.active {
+            color: var(--accent-text);
+            background-color: var(--accent-tint);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* 44px Expanded Touch Target Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            color: var(--text-primary);
+            transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+        }
+
+        .theme-toggle::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .theme-toggle:hover {
+                border-color: var(--border-strong);
+            }
+        }
+
+        [data-theme="dark"] .icon-sun { display: block; }
+        [data-theme="dark"] .icon-moon { display: none; }
+        [data-theme="light"] .icon-sun { display: none; }
+        [data-theme="light"] .icon-moon { display: block; }
+
+        .auth-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+        }
+
+        .auth-btn:active {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .auth-btn:hover {
+                border-color: var(--border-strong);
+            }
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .status-dot.online {
+            background-color: var(--status-ok);
+        }
+
+        .status-dot.pro {
+            background-color: var(--accent);
+        }
+
+        /* ==========================================================================
+           4. ABOVE-THE-FOLD SPLIT WORKBENCH
+           ========================================================================== */
+        .workbench-section {
+            padding: 28px 0 56px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .masthead {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .masthead-left {
+            max-width: 640px;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-text);
+            margin-bottom: 6px;
+        }
+
+        .masthead-title {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3.6vw, 40px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .masthead-sub {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+        }
+
+        .masthead-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Workbench Frame */
+        .workbench-frame {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .wb-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+        }
+
+        .wb-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .wb-select {
+            height: 34px;
+            padding: 0 28px 0 10px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-control);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239b9893' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+        }
+
+        .wb-select:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .matrix-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-control);
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .matrix-toggle input {
+            accent-color: var(--accent);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        .matrix-toggle input:disabled {
+            cursor: not-allowed;
+        }
+
+        .pro-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 1px 5px;
+            border-radius: var(--r-sm);
+            background-color: var(--accent-tint);
+            color: var(--accent-text);
+            border: 1px solid var(--accent);
+        }
+
+        .quota-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .quota-pip {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--status-ok);
+            flex-shrink: 0;
+        }
+
+        .quota-pip.warn {
+            background-color: var(--accent);
+        }
+
+        .quota-pip.empty {
+            background-color: var(--status-err);
+        }
+
+        /* Starter Presets Strip */
+        .presets-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            background-color: var(--bg-recessed);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .presets-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .presets-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            white-space: nowrap;
+            margin-right: 4px;
+        }
+
+        .preset-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+        }
+
+        .preset-btn:active {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .preset-btn:hover {
+                border-color: var(--border-control);
+                color: var(--text-primary);
+            }
+        }
+
+        .preset-model {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--accent-text);
+        }
+
+        /* 2-Pane Split Grid */
+        .wb-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 430px;
+        }
+
+        .wb-pane {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .wb-pane-left {
+            border-right: 1px solid var(--border-subtle);
+            background-color: var(--bg-recessed);
+        }
+
+        .wb-pane-right {
+            background-color: var(--bg-surface);
+        }
+
+        .pane-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            min-height: 44px;
+        }
+
+        .pane-title {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .text-btn {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: var(--r-sm);
+            transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .text-btn:hover {
+                color: var(--text-primary);
+                background-color: var(--bg-elevated);
+            }
+        }
+
+        .input-well {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .raw-textarea {
+            flex: 1;
+            width: 100%;
+            min-height: 250px;
+            background: transparent;
+            border: none;
+            resize: none;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .raw-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .inline-alert {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin: 0 16px 12px;
+            padding: 9px 12px;
+            border-radius: var(--r-md);
+            background-color: var(--status-err-tint);
+            border: 1px solid var(--status-err);
+            color: var(--status-err);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .inline-alert.visible {
+            display: flex;
+        }
+
+        .pane-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+        }
+
+        .telemetry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kbd-hint {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Primary Amber Button */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: var(--r-md);
+            background-color: var(--accent);
+            color: var(--accent-ink);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .btn-primary:hover:not(:disabled) {
+                background-color: var(--accent-hover);
+            }
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-control);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .btn-secondary:hover:not(:disabled) {
+                border-color: var(--border-strong);
+            }
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Compositor-Only CSS Spinner */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            display: none;
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            will-change: transform;
+        }
+
+        .btn-primary.loading .spinner {
+            display: inline-block;
+        }
+
+        /* Right Pane: View Tabs & Output Stage */
+        .view-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .view-tab {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
+            transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .view-tab:hover {
+                color: var(--text-primary);
+            }
+        }
+
+        .view-tab.active {
+            color: var(--text-primary);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .output-stage {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 2px Sliding Amber Compositor-Only Progress Rail */
+        @keyframes weldSlide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(350%); }
+        }
+
+        .progress-rail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: transparent;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity var(--dur-fast) var(--ease-out);
+        }
+
+        .progress-rail.active {
+            opacity: 1;
+        }
+
+        .progress-bar {
+            width: 35%;
+            height: 100%;
+            background-color: var(--accent);
+            animation: weldSlide 1.1s var(--ease-out) infinite;
+            will-change: transform;
+        }
+
+        .output-panel {
+            display: none;
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            max-height: 360px;
+        }
+
+        .output-panel.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Structured Empty State */
+        .empty-blueprint {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: auto 0;
+        }
+
+        .blueprint-slot {
+            padding: 14px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px dashed var(--border-subtle);
+        }
+
+        .blueprint-num {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-text);
+            margin-bottom: 4px;
+        }
+
+        .blueprint-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .welded-pre {
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Compare View */
+        .compare-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .compare-block {
+            padding: 12px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .compare-block.is-raw {
+            border-left: 3px solid var(--status-err);
+        }
+
+        .compare-block.is-welded {
+            border-left: 3px solid var(--status-ok);
+        }
+
+        .compare-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        /* History View */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            transition: border-color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .history-item:hover {
+                border-color: var(--border-control);
+            }
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent-text);
+            margin-bottom: 4px;
+        }
+
+        .history-preview {
+            font-size: 13px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .output-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn.copied {
+            border-color: var(--status-ok);
+            color: var(--status-ok);
+            background-color: var(--status-ok-tint);
+        }
+
+        /* ==========================================================================
+           5. BELOW-THE-FOLD SECTIONS (CONTENT-VISIBILITY OPTIMIZED)
+           ========================================================================== */
+        .content-section {
+            padding: 72px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            content-visibility: auto;
+            contain-intrinsic-size: auto 600px;
+        }
+
+        .section-head {
+            max-width: 680px;
+            margin-bottom: 36px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .section-desc {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        /* Section 2: Weld Anatomy (Asymmetric 2-Col + Hairline 2x2 Matrix) */
+        .anatomy-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .diff-frame {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+        }
+
+        .diff-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .diff-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .diff-pane {
+            padding: 14px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+        }
+
+        .diff-pane.raw {
+            border-left: 3px solid var(--status-err);
+            color: var(--text-secondary);
+        }
+
+        .diff-pane.welded {
+            border-left: 3px solid var(--status-ok);
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .diff-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .diff-pane.raw .diff-tag { color: var(--status-err); }
+        .diff-pane.welded .diff-tag { color: var(--status-ok); }
+
+        /* Hairline 1px-Gap 2x2 Specification Matrix */
+        .spec-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background-color: var(--border-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            overflow: hidden;
+        }
+
+        .spec-cell {
+            background-color: var(--bg-surface);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .spec-id {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-text);
+            letter-spacing: 0.06em;
+        }
+
+        .spec-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .spec-text {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* ==========================================================================
+           CLS-LOCKED ADSENSE MANUAL DISPLAY UNIT (UNCOMMENT AFTER APPROVAL)
+           ==========================================================================
+        .ad-slot-wrapper {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+        .ad-slot-box {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-md);
+            contain: layout size;
+        }
+        @media (min-width: 768px) {
+            .ad-slot-box { min-height: 90px; }
+        }
+        ========================================================================== */
+
+        /* Section 3: Prompt Engineering Field Manual */
+        .manual-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .manual-prose h3 {
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 600;
+            margin: 28px 0 10px;
+            color: var(--text-primary);
+        }
+
+        .manual-prose h3:first-child {
+            margin-top: 0;
+        }
+
+        .manual-prose p {
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.7;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin: 18px 0 24px;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-md);
+            background-color: var(--bg-surface);
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            text-align: left;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .spec-table th {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            background-color: var(--bg-recessed);
+        }
+
+        .spec-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .spec-table code {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 2px 5px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-recessed);
+            color: var(--accent-text);
+        }
+
+        .manual-aside {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            padding: 20px;
+        }
+
+        .aside-title {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .aside-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .aside-links a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .aside-links a:hover {
+                border-color: var(--border-control);
+                color: var(--text-primary);
+            }
+        }
+
+        /* Section 4: Pricing */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            max-width: 820px;
+        }
+
+        .tier-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px;
+            border-radius: var(--r-lg);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .tier-card.featured {
+            border-color: var(--accent);
+        }
+
+        .tier-name {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-text);
+            margin-bottom: 10px;
+        }
+
+        .tier-price {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .tier-sub {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .tier-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .tier-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .tier-check {
+            color: var(--status-ok);
+            flex-shrink: 0;
+        }
+
+        /* Section 5: Zero-JS Native FAQ (<details> & <summary>) */
+        .faq-list {
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-item {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-md);
+            contain: layout;
+        }
+
+        .faq-item summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-chevron {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: transform var(--dur-base) var(--ease-out);
+        }
+
+        .faq-item[open] .faq-chevron {
+            transform: rotate(180deg);
+            color: var(--accent-text);
+        }
+
+        .faq-item::details-content {
+            transition: opacity var(--dur-base) var(--ease-out);
+            opacity: 0;
+        }
+
+        .faq-item[open]::details-content {
+            opacity: 1;
+        }
+
+        .faq-body {
+            padding: 0 20px 18px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 14px;
+        }
+
+        /* ==========================================================================
+           6. FOOTER
+           ========================================================================== */
+        .site-footer {
+            background-color: var(--bg-recessed);
+            padding: 56px 0 36px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand-desc {
+            margin-top: 12px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            max-width: 280px;
+            line-height: 1.6;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .footer-col a {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            transition: color var(--dur-fast) var(--ease-out);
+        }
+
+        @media (hover: hover) {
+            .footer-col a:hover {
+                color: var(--accent-text);
+            }
+        }
+
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .engine-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--status-ok);
+        }
+
+        /* ==========================================================================
+           7. ACCESSIBLE AUTH MODAL (ZERO BLUR, COMPOSITOR TRANSITIONS)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(7, 6, 5, 0.82);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--dur-base) var(--ease-out);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-dialog {
+            position: relative;
+            width: min(420px, 92vw);
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-control);
+            border-radius: var(--r-lg);
+            padding: 28px;
+            transform: translateY(10px) scale(0.98);
+            transition: transform var(--dur-base) var(--ease-out);
+        }
+
+        .modal-overlay.active .modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--r-md);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .modal-sub {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .google-btn {
+            width: 100%;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: var(--r-md);
+            background-color: #ffffff;
+            color: #171512;
+            border: 1px solid #dbd9d5;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform var(--dur-fast) var(--ease-out);
+        }
+
+        .google-btn:active {
+            transform: scale(0.97);
+        }
+
+        .modal-error {
+            display: none;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: var(--r-md);
+            background-color: var(--status-err-tint);
+            border: 1px solid var(--status-err);
+            color: var(--status-err);
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .modal-error.visible {
+            display: block;
+        }
+
+        .modal-legal {
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .modal-legal a {
+            color: var(--accent-text);
+            text-decoration: underline;
+        }
+
+        .account-info {
+            padding: 12px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 16px;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+        }
+
+        .btn-danger {
+            width: 100%;
+            height: 40px;
+            border-radius: var(--r-md);
+            background-color: var(--status-err-tint);
+            border: 1px solid var(--status-err);
+            color: var(--status-err);
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+
+        /* ==========================================================================
+           8. RESPONSIVE BREAKPOINTS & REDUCED MOTION
+           ========================================================================== */
+        @media (max-width: 960px) {
+            .wb-split {
+                grid-template-columns: 1fr;
+            }
+
+            .wb-pane-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .anatomy-grid,
+            .manual-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .header-inner {
+                flex-wrap: wrap;
+                padding: 10px 16px 0;
+                gap: 10px;
+            }
+
+            .primary-nav {
+                order: 3;
+                width: calc(100% + 32px);
+                margin: 0 -16px;
+                padding: 6px 16px 10px;
+                border-top: 1px solid var(--border-subtle);
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+
+            .primary-nav::-webkit-scrollbar {
+                display: none;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+
+            .pricing-grid,
+            .spec-matrix,
+            .empty-blueprint,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Prevent iOS Safari zoom on focus */
+            .raw-textarea,
+            .wb-select {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ================= 1. QUIET STICKY SOLID HEADER ================= -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="#workbench" class="brand" aria-label="PromptWeld Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <!-- Custom Welding-Arc SVG Brand Mark -->
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19L12 5l8 14"></path>
+                        <path d="M8.5 13h7"></path>
+                        <path d="M12 2v2"></path>
+                        <path d="M19 6l-1.5 1.5"></path>
+                        <path d="M5 6l1.5 1.5"></path>
+                    </svg>
+                </span>
+                <span>PromptWeld</span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary Navigation">
+                <a class="nav-link active" href="#workbench">Workbench</a>
+                <a class="nav-link" href="#anatomy">Anatomy</a>
+                <a class="nav-link" href="#field-guide">Field Guide</a>
+                <a class="nav-link" href="#pricing">Pricing</a>
+                <a class="nav-link" href="#faq">FAQ</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark or light theme">
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button type="button" class="auth-btn" id="authBtn">
+                    <span class="status-dot" id="authDot" aria-hidden="true"></span>
+                    <span id="authLabel">Sign In</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= 2. ABOVE-THE-FOLD SPLIT WORKBENCH ================= -->
+        <section id="workbench" class="workbench-section">
+            <div class="container">
+                <div class="masthead">
+                    <div class="masthead-left">
+                        <div class="eyebrow">PROMPTWELD // COMPILER</div>
+                        <h1 class="masthead-title">Weld your prompt.</h1>
+                        <p class="masthead-sub">Compile unstructured intent into deterministic, model-specific instructions with zero bloat.</p>
+                    </div>
+                    <div class="masthead-chips">
+                        <span class="chip">35 free welds / day</span>
+                        <span class="chip">6 target models</span>
+                    </div>
+                </div>
+
+                <div class="workbench-frame">
+                    <!-- Workbench Toolbar -->
+                    <div class="wb-toolbar">
+                        <div class="wb-controls">
+                            <div class="control-group">
+                                <label class="control-label" for="targetAI">Target</label>
+                                <select id="targetAI" class="wb-select">
+                                    <option value="chatgpt">ChatGPT</option>
+                                    <option value="claude">Claude</option>
+                                    <option value="gemini">Gemini</option>
+                                    <option value="midjourney">Midjourney</option>
+                                    <option value="stable-diffusion">Stable Diffusion</option>
+                                    <option value="dall-e">DALL-E</option>
+                                </select>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="aiEngine">Engine</label>
+                                <select id="aiEngine" class="wb-select">
+                                    <option value="normal">Standard (Gemini Flash)</option>
+                                    <option id="proEngineOption" value="pro" disabled>Advanced (Gemini Pro) [PRO]</option>
+                                </select>
+                            </div>
+
+                            <label class="matrix-toggle" for="multiPrompt">
+                                <input type="checkbox" id="multiPrompt" disabled>
+                                <span>3x Variations</span>
+                                <span id="proBadge" class="pro-tag">PRO</span>
+                            </label>
+                        </div>
+
+                        <div class="quota-pill" aria-live="polite">
+                            <span class="quota-pip" id="quotaPip" aria-hidden="true"></span>
+                            <span id="usageHint">Loading quota...</span>
+                        </div>
+                    </div>
+
+                    <!-- Starter Presets Strip -->
+                    <div class="presets-strip" role="region" aria-label="Starter presets">
+                        <span class="presets-label">Presets:</span>
+                        <button type="button" class="preset-btn" data-preset="code-review">
+                            <span>Code Review Spec</span>
+                            <span class="preset-model">Claude</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="b2b-email">
+                            <span>B2B Launch Email</span>
+                            <span class="preset-model">ChatGPT</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="json-extract">
+                            <span>JSON Extraction</span>
+                            <span class="preset-model">Gemini</span>
+                        </button>
+                        <button type="button" class="preset-btn" data-preset="mj-studio">
+                            <span>Midjourney Studio Shot</span>
+                            <span class="preset-model">Midjourney</span>
+                        </button>
+                    </div>
+
+                    <!-- 2-Pane Split Grid -->
+                    <div class="wb-split">
+                        <!-- Left Pane: Raw Intent -->
+                        <div class="wb-pane wb-pane-left">
+                            <div class="pane-header">
+                                <label class="pane-title" for="userIdea">01 / Raw Intent</label>
+                                <button type="button" class="text-btn" id="clearBtn">Clear</button>
+                            </div>
+
+                            <div class="input-well">
+                                <textarea
+                                    id="userIdea"
+                                    class="raw-textarea"
+                                    placeholder="Describe your raw intent, constraints, target audience, or output schema..."
+                                    spellcheck="true"
+                                ></textarea>
+                            </div>
+
+                            <div class="inline-alert" id="inputAlert" role="alert">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                                <span id="inputAlertText">Enter a prompt idea before welding.</span>
+                            </div>
+
+                            <div class="pane-footer">
+                                <div class="telemetry" id="inputTelemetry">
+                                    <span>0 chars</span>
+                                    <span>0 words</span>
+                                    <span>~0 tok</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <span class="kbd-hint">Ctrl/⌘ + Enter</span>
+                                    <button type="button" class="btn-primary" id="submitBtn">
+                                        <span class="spinner" aria-hidden="true"></span>
+                                        <span id="submitBtnText">Weld Prompt</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pane: Welded Output -->
+                        <div class="wb-pane wb-pane-right">
+                            <div class="pane-header">
+                                <div class="view-tabs" role="tablist" aria-label="Output views">
+                                    <button type="button" class="view-tab active" role="tab" aria-selected="true" data-tab="welded">Welded</button>
+                                    <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="compare">Compare</button>
+                                    <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="history" id="historyTabBtn">History (0)</button>
+                                </div>
+                                <span class="telemetry" id="deltaTelemetry"></span>
+                            </div>
+
+                            <div class="output-stage">
+                                <div class="progress-rail" id="progressRail" aria-hidden="true">
+                                    <div class="progress-bar"></div>
+                                </div>
+
+                                <!-- Welded Tab -->
+                                <div class="output-panel active" id="panel-welded" role="tabpanel">
+                                    <div class="empty-blueprint" id="emptyBlueprint">
+                                        <div class="blueprint-slot">
+                                            <div class="blueprint-num">01 / ROLE</div>
+                                            <div class="blueprint-desc">Assigns domain authority, seniority, and analytical lens.</div>
+                                        </div>
+                                        <div class="blueprint-slot">
+                                            <div class="blueprint-num">02 / CONTEXT</div>
+                                            <div class="blueprint-desc">Anchors audience, constraints, and operating environment.</div>
+                                        </div>
+                                        <div class="blueprint-slot">
+                                            <div class="blueprint-num">03 / GUARDRAILS</div>
+                                            <div class="blueprint-desc">Eliminates hallucinations, filler, and scope drift.</div>
+                                        </div>
+                                        <div class="blueprint-slot">
+                                            <div class="blueprint-num">04 / FORMAT</div>
+                                            <div class="blueprint-desc">Locks output into XML, Markdown, JSON, or parameter flags.</div>
+                                        </div>
+                                    </div>
+                                    <pre class="welded-pre" id="outputText" style="display:none;"></pre>
+                                </div>
+
+                                <!-- Compare Tab -->
+                                <div class="output-panel" id="panel-compare" role="tabpanel">
+                                    <div class="compare-stack" id="compareContent">
+                                        <div class="compare-block is-raw">
+                                            <div class="compare-label">Raw Input</div>
+                                            <div class="welded-pre" id="compareRaw">No weld executed yet.</div>
+                                        </div>
+                                        <div class="compare-block is-welded">
+                                            <div class="compare-label">Welded Output</div>
+                                            <div class="welded-pre" id="compareWelded">Run a weld to inspect structural expansion.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- History Tab -->
+                                <div class="output-panel" id="panel-history" role="tabpanel">
+                                    <div class="history-list" id="historyList">
+                                        <p class="blueprint-desc">Your last 10 welds are stored locally in this browser.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pane-footer">
+                                <span class="telemetry" id="outputTelemetry">Ready for weld</span>
+                                <div class="output-actions">
+                                    <button type="button" class="btn-secondary" id="exportBtn" disabled>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="7 10 12 15 17 10"></polyline>
+                                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg>
+                                        <span>.md</span>
+                                    </button>
+                                    <button type="button" class="btn-secondary copy-btn" id="copyBtn" disabled>
+                                        <svg id="copyIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                        <span id="copyBtnText">Copy Prompt</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. WELD ANATOMY ================= -->
+        <section id="anatomy" class="content-section">
+            <div class="container">
+                <div class="section-head">
+                    <div class="eyebrow">02 // Structural Diff</div>
+                    <h2 class="section-title">Weld Anatomy</h2>
+                    <p class="section-desc">
+                        Vague prompts force foundation models to guess your intent, producing generic filler. PromptWeld fuses four deterministic joints into every output.
+                    </p>
+                </div>
+
+                <div class="anatomy-grid">
+                    <!-- Left: Raw vs. Welded Diff Frame -->
+                    <div class="diff-frame">
+                        <div class="diff-bar">
+                            <span>DIFF // B2B_OUTREACH.MD</span>
+                            <span>TARGET: CHATGPT</span>
+                        </div>
+                        <div class="diff-body">
+                            <div class="diff-pane raw">
+                                <span class="diff-tag">- Raw Input (5 words)</span>
+                                <div>write a marketing email</div>
+                            </div>
+                            <div class="diff-pane welded">
+                                <span class="diff-tag">+ Welded Output (Deterministic)</span>
+                                <div># Role
+Act as a Principal B2B Product Marketer specializing in developer infrastructure.
+
+# Context
+Draft a launch email for CTOs and VPs of Engineering at Series A-C SaaS teams (50-300 engineers).
+
+# Guardrails
+- No hype adjectives ("revolutionary", "game-changing").
+- Lead with a concrete latency metric and one verifiable proof point.
+- Keep total length between 180 and 240 words.
+
+# Output Format
+Return Subject Line (max 45 chars), Preview Text, and Plain-Text Body with a single low-friction CTA.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Hairline 1px-Gap 2x2 Specification Matrix -->
+                    <div class="spec-matrix">
+                        <div class="spec-cell">
+                            <span class="spec-id">JOINT 01</span>
+                            <h3 class="spec-title">Role Anchoring</h3>
+                            <p class="spec-text">Narrows the model's probability distribution to a specific engineering or domain persona before token generation begins.</p>
+                        </div>
+                        <div class="spec-cell">
+                            <span class="spec-id">JOINT 02</span>
+                            <h3 class="spec-title">Context Isolation</h3>
+                            <p class="spec-text">Separates background constraints, audience parameters, and input data so instructions never collide with payload text.</p>
+                        </div>
+                        <div class="spec-cell">
+                            <span class="spec-id">JOINT 03</span>
+                            <h3 class="spec-title">Negative Guardrails</h3>
+                            <p class="spec-text">Explicitly bans sycophancy, unverified assumptions, and verbose preambles, forcing concise refusal when data is missing.</p>
+                        </div>
+                        <div class="spec-cell">
+                            <span class="spec-id">JOINT 04</span>
+                            <h3 class="spec-title">Schema Enforcement</h3>
+                            <p class="spec-text">Adapts syntax to the target model—XML tags for Claude, Markdown headers for ChatGPT, or camera flags for Midjourney.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!--
+        ================= CLS-LOCKED ADSENSE MANUAL DISPLAY UNIT =================
+        Uncomment this block after your custom .com domain is approved in AdSense.
+        Replace ca-pub-XXXXXXXXXXXXXXXX and data-ad-slot with your publisher IDs.
+
+        <div class="ad-slot-wrapper" aria-label="Advertisement">
+            <div class="ad-slot-box">
+                <ins class="adsbygoogle"
+                     style="display:block;width:100%"
+                     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                     data-ad-slot="1234567890"
+                     data-ad-format="horizontal"
+                     data-full-width-responsive="true"></ins>
+            </div>
+        </div>
+        -->
+
+        <!-- ================= 4. PROMPT ENGINEERING FIELD MANUAL ================= -->
+        <section id="field-guide" class="content-section">
+            <div class="container">
+                <div class="section-head">
+                    <div class="eyebrow">03 // Reference Documentation</div>
+                    <h2 class="section-title">Prompt Engineering Field Manual</h2>
+                    <p class="section-desc">
+                        Practical engineering principles for writing reliable prompts across text, code, and image foundation models.
+                    </p>
+                </div>
+
+                <div class="manual-layout">
+                    <article class="manual-prose">
+                        <h3>Model-Specific Syntax &amp; Structural Delimiters</h3>
+                        <p>
+                            Foundation models are post-trained on distinct structural conventions. Sending a flat wall of text forces the attention mechanism to infer where instructions end and user data begins. Matching your delimiter style to the target model measurably reduces instruction drift and formatting errors.
+                        </p>
+
+                        <div class="table-wrap">
+                            <table class="spec-table">
+                                <thead>
+                                    <tr>
+                                        <th>Target Model</th>
+                                        <th>Preferred Structure</th>
+                                        <th>High-Leverage Pattern</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Claude</strong></td>
+                                        <td>Semantic XML tags (<code>&lt;context&gt;</code>, <code>&lt;rules&gt;</code>)</td>
+                                        <td>Wrap reference data in XML and request step-by-step reasoning inside <code>&lt;analysis&gt;</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>ChatGPT</strong></td>
+                                        <td>Markdown hierarchy (<code># Role</code>, <code>## Rules</code>)</td>
+                                        <td>Combine numbered constraints with explicit JSON or Markdown table output schemas.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gemini</strong></td>
+                                        <td>Structured sections + Few-shot pairs</td>
+                                        <td>Provide 2–3 concise input/output examples directly before the final task directive.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Midjourney</strong></td>
+                                        <td>Subject-first + trailing CLI flags</td>
+                                        <td>Specify lens, lighting, and material first; terminate with <code>--ar</code>, <code>--stylize</code>, and <code>--no</code>.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3>Token Budgets &amp; Signal Density</h3>
+                        <p>
+                            Longer prompts are not automatically better. Redundant phrasing dilutes attention weights across long context windows and increases latency. Aim for high signal density: replace vague adjectives like "detailed" or "professional" with measurable bounds such as word counts, target reading level, or required section headers. PromptWeld's local estimator tracks prose, code, and CJK token weight in real time so you can audit expansion before pasting into production APIs.
+                        </p>
+
+                        <h3>Failure Modes &amp; Refusal Guardrails</h3>
+                        <p>
+                            Production prompts fail in two predictable ways: hallucinating missing facts to satisfy a request, or returning conversational filler that breaks downstream parsers. Always include an explicit fallback instruction (for example, <em>"If a required field is absent from the source text, return null rather than inferring"</em>) and declare whether preamble text is permitted.
+                        </p>
+                    </article>
+
+                    <aside class="manual-aside" aria-label="Documentation and Legal">
+                        <div class="aside-title">Documentation &amp; Legal</div>
+                        <ul class="aside-links">
+                            <li>
+                                <a href="about.html" target="_blank" rel="noopener">
+                                    <span>About PromptWeld</span>
+                                    <span class="mono">-&gt;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="privacy.html" target="_blank" rel="noopener">
+                                    <span>Privacy Policy</span>
+                                    <span class="mono">-&gt;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="terms.html" target="_blank" rel="noopener">
+                                    <span>Terms of Service</span>
+                                    <span class="mono">-&gt;</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="contact.html" target="_blank" rel="noopener">
+                                    <span>Contact &amp; Support</span>
+                                    <span class="mono">-&gt;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5. PRICING ================= -->
+        <section id="pricing" class="content-section">
+            <div class="container">
+                <div class="section-head">
+                    <div class="eyebrow">04 // Transparent Access</div>
+                    <h2 class="section-title">Pricing &amp; Supporter Tier</h2>
+                    <p class="section-desc">
+                        Use the standard compiler free every day, or support independent development to unlock unlimited standard welds and Gemini Pro compute.
+                    </p>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Free Tier -->
+                    <div class="tier-card">
+                        <div>
+                            <div class="tier-name">Free Tier</div>
+                            <div class="tier-price">$0</div>
+                            <div class="tier-sub">No credit card required</div>
+                            <ul class="tier-list">
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>35 prompt welds per day</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Standard Engine (Gemini Flash)</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>All 6 target AI models</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Local history &amp; Markdown export</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <a href="#workbench" class="btn-secondary" style="width:100%;height:40px;">Open Workbench</a>
+                    </div>
+
+                    <!-- Pro Supporter Tier -->
+                    <div class="tier-card featured">
+                        <div>
+                            <div class="tier-name">Pro Supporter</div>
+                            <div class="tier-price">$1.99</div>
+                            <div class="tier-sub">Via Buy Me a Coffee</div>
+                            <ul class="tier-list">
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Unlimited Standard Engine welds</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Advanced Engine (Gemini Pro — 100/day)</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>3x Variations matrix mode</span>
+                                </li>
+                                <li>
+                                    <svg class="tier-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    <span>Google account sync across devices</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn-primary" id="upgradeBtn" style="width:100%;height:40px;">Support &amp; Unlock Pro</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 6. ZERO-JS NATIVE FAQ ================= -->
+        <section id="faq" class="content-section">
+            <div class="container">
+                <div class="section-head">
+                    <div class="eyebrow">05 // Knowledge Base</div>
+                    <h2 class="section-title">Frequently Asked Questions</h2>
+                    <p class="section-desc">
+                        Technical details on daily quotas, supported models, and how PromptWeld handles your data.
+                    </p>
+                </div>
+
+                <div class="faq-list">
+                    <details class="faq-item" open>
+                        <summary>
+                            <span>Is PromptWeld free to use?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="faq-body">
+                            Yes. Every visitor receives 35 free daily prompt welds using the Standard Engine (Gemini Flash) with no account or credit card required. Supporters who contribute via Buy Me a Coffee unlock unlimited standard welds, 100 daily Gemini Pro welds, and 3x Matrix variations.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>Which AI models are supported?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="faq-body">
+                            PromptWeld compiles tailored instructions for ChatGPT, Claude, Gemini, Midjourney, Stable Diffusion, and DALL-E. Select your target in the workbench toolbar before welding.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>What is the difference between Standard and Advanced engines?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="faq-body">
+                            The Standard Engine runs on Gemini Flash for low-latency structural compilation. The Advanced Engine (Pro Supporter tier) runs on Gemini Pro for deeper reasoning, complex multi-constraint specifications, and 3x variation matrices.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>Where is my weld history stored?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="faq-body">
+                            Your last 10 welds are stored exclusively in your browser's local storage (<code>pw_history_v1</code>). We do not sell your prompts. Google Sign-In is used solely to verify your email address for Pro Supporter status.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>What happened to PromptifyAI?</span>
+                            <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </summary>
+                        <div class="faq-body">
+                            PromptifyAI has been rebranded and re-engineered as PromptWeld. Existing Google accounts, Pro Supporter access, and daily quotas continue working seamlessly without any migration required.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= 7. FOOTER ================= -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#workbench" class="brand">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19L12 5l8 14"></path>
+                                <path d="M8.5 13h7"></path>
+                            </svg>
+                        </span>
+                        <span>PromptWeld</span>
+                    </a>
+                    <p class="footer-brand-desc">
+                        Weld your prompt. A fast, distraction-free prompt compiler engineered for developers, writers, and AI builders.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#workbench">Workbench</a></li>
+                        <li><a href="#anatomy">Weld Anatomy</a></li>
+                        <li><a href="#field-guide">Field Manual</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Project</h4>
+                    <ul>
+                        <li><a href="about.html" target="_blank" rel="noopener">About Us</a></li>
+                        <li><a href="https://www.buymeacoffee.com/shauyabhinq" target="_blank" rel="noopener">Pro Supporter Tier</a></li>
+                        <li><a href="https://www.youtube.com/@IamNotWinterYT" target="_blank" rel="noopener">YouTube Channel</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Legal &amp; Privacy</h4>
+                    <ul>
+                        <li><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></li>
+                        <li><a href="terms.html" target="_blank" rel="noopener">Terms of Service</a></li>
+                        <li><a href="contact.html" target="_blank" rel="noopener">Contact &amp; Support</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 PromptWeld (formerly PromptifyAI). Built by <a href="https://www.youtube.com/@IamNotWinterYT" target="_blank" rel="noopener" style="color:var(--accent-text);">IamNotWinterYT</a>.</p>
+                <span class="engine-status">
+                    <span class="status-dot online" aria-hidden="true"></span>
+                    <span>ENGINE: OPERATIONAL</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= 8. ACCESSIBLE AUTH & ACCOUNT MODAL ================= -->
+    <div id="authModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Signed-Out View -->
+            <div id="modalSignedOut">
+                <h2 class="modal-title" id="modalTitle">Sign In to PromptWeld</h2>
+                <p class="modal-sub">Verify your Pro Supporter tier and synchronize access across browsers.</p>
+                <button type="button" class="google-btn" id="googleSignInBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.5 1.18-4.22 1.18-3.25 0-6.01-2.2-6.99-5.15H1.01v3.14C3.02 21.14 7.21 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.01 14.02c-.25-.74-.39-1.54-.39-2.37s.14-1.63.39-2.37V6.14H1.01C.37 7.42 0 8.87 0 11.65s.37 4.23 1.01 5.51l4-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.02 2.86 1.01 6.14l4 3.14c.98-2.95 3.74-5.15 6.99-5.15z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+                <div class="modal-error" id="modalError" role="alert"></div>
+                <p class="modal-legal">
+                    By signing in, you agree to our
+                    <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and
+                    <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a>.
+                </p>
+            </div>
+
+            <!-- Signed-In Account View (Replaces native confirm()) -->
+            <div id="modalSignedIn" style="display:none;">
+                <h2 class="modal-title">Account</h2>
+                <p class="modal-sub">Manage your active PromptWeld session.</p>
+                <div class="account-info">
+                    <div id="accountEmail" style="color:var(--text-primary);margin-bottom:4px;"></div>
+                    <div id="accountTierLabel" style="color:var(--accent-text);"></div>
+                </div>
+                <button type="button" class="btn-danger" id="signOutBtn">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= NON-BLOCKING MODULE SCRIPT (FIREBASE v13.5.1) ================= -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            onAuthStateChanged,
+            signOut
+        } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+
+        // ========== PRESERVED CONFIG & QUOTAS ==========
+        const FREE_DAILY_MAX = 35;
+        const PRO_MODEL_DAILY_MAX = 100;
+        const HISTORY_KEY = 'pw_history_v1';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXXOFkdRAs-gz7u93ZXe5IovdwN3pQp3A",
+            authDomain: "promptifyai-4cb2e.firebaseapp.com",
+            projectId: "promptifyai-4cb2e",
+            storageBucket: "promptifyai-4cb2e.firebasestorage.app",
+            messagingSenderId: "654508163764",
+            appId: "1:654508163764:web:ce511cbbbabf94b6350de1",
+            measurementId: "G-YM6JN6S3YR"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // ========== STARTER PRESETS ==========
+        const PRESETS = {
+            'code-review': {
+                target: 'claude',
+                text: 'Review a TypeScript REST API handler for security vulnerabilities, race conditions, and N+1 database queries. Output prioritized findings with exact patch diffs.'
+            },
+            'b2b-email': {
+                target: 'chatgpt',
+                text: 'Write a concise B2B product launch email to SaaS CTOs introducing a sub-50ms edge caching layer. No hype, include one concrete metric and a single CTA.'
+            },
+            'json-extract': {
+                target: 'gemini',
+                text: 'Extract invoice_number, vendor_name, line_items array, and total_usd from unstructured PDF receipt text. Return strict JSON and set missing fields to null.'
+            },
+            'mj-studio': {
+                target: 'midjourney',
+                text: 'Industrial product photography of a matte black anodized aluminum mechanical keyboard on dark slate, warm tungsten rim light, 85mm macro lens, shallow depth of field.'
+            }
+        };
+
+        // ========== STATE ==========
+        let currentUser = null;
+        let accountTier = 'free';
+        let lastRaw = '';
+        let lastWelded = '';
+        let copyTimer = null;
+
+        // ========== DOM REFERENCES ==========
+        const el = {
+            themeToggle: document.getElementById('themeToggle'),
+            authBtn: document.getElementById('authBtn'),
+            authDot: document.getElementById('authDot'),
+            authLabel: document.getElementById('authLabel'),
+            targetAI: document.getElementById('targetAI'),
+            aiEngine: document.getElementById('aiEngine'),
+            proEngineOption: document.getElementById('proEngineOption'),
+            multiPrompt: document.getElementById('multiPrompt'),
+            proBadge: document.getElementById('proBadge'),
+            usageHint: document.getElementById('usageHint'),
+            quotaPip: document.getElementById('quotaPip'),
+            userIdea: document.getElementById('userIdea'),
+            clearBtn: document.getElementById('clearBtn'),
+            inputAlert: document.getElementById('inputAlert'),
+            inputAlertText: document.getElementById('inputAlertText'),
+            inputTelemetry: document.getElementById('inputTelemetry'),
+            submitBtn: document.getElementById('submitBtn'),
+            submitBtnText: document.getElementById('submitBtnText'),
+            progressRail: document.getElementById('progressRail'),
+            emptyBlueprint: document.getElementById('emptyBlueprint'),
+            outputText: document.getElementById('outputText'),
+            outputTelemetry: document.getElementById('outputTelemetry'),
+            deltaTelemetry: document.getElementById('deltaTelemetry'),
+            compareRaw: document.getElementById('compareRaw'),
+            compareWelded: document.getElementById('compareWelded'),
+            historyList: document.getElementById('historyList'),
+            historyTabBtn: document.getElementById('historyTabBtn'),
+            exportBtn: document.getElementById('exportBtn'),
+            copyBtn: document.getElementById('copyBtn'),
+            copyBtnText: document.getElementById('copyBtnText'),
+            upgradeBtn: document.getElementById('upgradeBtn'),
+            authModal: document.getElementById('authModal'),
+            modalCloseBtn: document.getElementById('modalCloseBtn'),
+            modalSignedOut: document.getElementById('modalSignedOut'),
+            modalSignedIn: document.getElementById('modalSignedIn'),
+            googleSignInBtn: document.getElementById('googleSignInBtn'),
+            modalError: document.getElementById('modalError'),
+            accountEmail: document.getElementById('accountEmail'),
+            accountTierLabel: document.getElementById('accountTierLabel'),
+            signOutBtn: document.getElementById('signOutBtn')
+        };
+
+        // ========== THEME TOGGLE ==========
+        el.themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('pw_theme', next); } catch (_) {}
+        });
+
+        // ========== TOKEN ESTIMATOR (PROSE / CODE / CJK HEURISTIC) ==========
+        function estimateTokens(str) {
+            if (!str || !str.trim()) return 0;
+            const cjk = (str.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/g) || []).length;
+            const codeSymbols = (str.match(/[{}[\]()<>;:=+\-*/\\|&^%$#@!`~]/g) || []).length;
+            const remaining = Math.max(0, str.length - cjk - codeSymbols);
+            return Math.ceil(cjk * 1.5 + codeSymbols * 0.75 + remaining / 4);
+        }
+
+        function updateInputTelemetry() {
+            const val = el.userIdea.value;
+            const chars = val.length;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            const tokens = estimateTokens(val);
+            el.inputTelemetry.innerHTML = `<span>${chars} chars</span><span>${words} words</span><span>~${tokens} tok</span>`;
+            if (chars > 0) hideInputAlert();
+        }
+
+        function showInputAlert(msg) {
+            el.inputAlertText.textContent = msg;
+            el.inputAlert.classList.add('visible');
+        }
+
+        function hideInputAlert() {
+            el.inputAlert.classList.remove('visible');
+        }
+
+        // ========== PRESETS ==========
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const preset = PRESETS[btn.dataset.preset];
+                if (!preset) return;
+                el.targetAI.value = preset.target;
+                el.userIdea.value = preset.text;
+                updateInputTelemetry();
+                el.userIdea.focus();
+            });
+        });
+
+        el.clearBtn.addEventListener('click', () => {
+            el.userIdea.value = '';
+            updateInputTelemetry();
+            hideInputAlert();
+            el.userIdea.focus();
+        });
+
+        el.userIdea.addEventListener('input', updateInputTelemetry);
+        el.userIdea.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                optimizePrompt();
+            }
+        });
+
+        // ========== VIEW TABS ==========
+        const viewTabs = document.querySelectorAll('.view-tab');
+        const panels = {
+            welded: document.getElementById('panel-welded'),
+            compare: document.getElementById('panel-compare'),
+            history: document.getElementById('panel-history')
+        };
+
+        function switchTab(tabName) {
+            viewTabs.forEach((t) => {
+                const isActive = t.dataset.tab === tabName;
+                t.classList.toggle('active', isActive);
+                t.setAttribute('aria-selected', String(isActive));
+            });
+            Object.entries(panels).forEach(([key, panel]) => {
+                panel.classList.toggle('active', key === tabName);
+            });
+        }
+
+        viewTabs.forEach((tab) => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        // ========== LOCAL HISTORY (LAST 10 WELDS) ==========
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveToHistory(entry) {
+            const list = loadHistory();
+            list.unshift(entry);
+            const trimmed = list.slice(0, 10);
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+            } catch (_) {}
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = loadHistory();
+            el.historyTabBtn.textContent = `History (${list.length})`;
+            if (!list.length) {
+                el.historyList.innerHTML = '<p class="blueprint-desc">Your last 10 welds are stored locally in this browser.</p>';
+                return;
+            }
+            el.historyList.innerHTML = '';
+            list.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'history-item';
+
+                const meta = document.createElement('div');
+                meta.className = 'history-meta';
+                const leftSpan = document.createElement('span');
+                leftSpan.textContent = `${item.target.toUpperCase()} // ${item.engine.toUpperCase()}`;
+                const rightSpan = document.createElement('span');
+                rightSpan.textContent = item.time;
+                meta.append(leftSpan, rightSpan);
+
+                const preview = document.createElement('div');
+                preview.className = 'history-preview';
+                preview.textContent = item.raw;
+
+                btn.append(meta, preview);
+                btn.addEventListener('click', () => {
+                    el.targetAI.value = item.target;
+                    el.userIdea.value = item.raw;
+                    updateInputTelemetry();
+                    displayWeldedResult(item.raw, item.welded);
+                    switchTab('welded');
+                });
+                el.historyList.appendChild(btn);
+            });
+        }
+
+        function displayWeldedResult(rawText, weldedText) {
+            lastRaw = rawText;
+            lastWelded = weldedText;
+
+            el.emptyBlueprint.style.display = 'none';
+            el.outputText.style.display = 'block';
+            el.outputText.textContent = weldedText;
+
+            el.compareRaw.textContent = rawText;
+            el.compareWelded.textContent = weldedText;
+
+            const rawTok = estimateTokens(rawText);
+            const outTok = estimateTokens(weldedText);
+            const delta = outTok - rawTok;
+            const sign = delta >= 0 ? '+' : '';
+            el.deltaTelemetry.textContent = `${sign}${delta} tok`;
+            el.outputTelemetry.textContent = `~${outTok} tok compiled`;
+
+            el.copyBtn.disabled = false;
+            el.exportBtn.disabled = false;
+        }
+
+        // ========== USAGE TRACKING (PRESERVED KEYS) ==========
+        function resetUsageOnNewDay() {
+            const today = new Date().toDateString();
+            if (localStorage.getItem('promptify_date') !== today) {
+                localStorage.setItem('promptify_date', today);
+                localStorage.setItem('promptify_usage_metric', '0');
+                localStorage.setItem('promptify_pro_model_metric', '0');
+            }
+        }
+
+        function getMetric(type) {
+            return parseInt(localStorage.getItem(type) || '0', 10);
+        }
+
+        function incrementMetric(type) {
+            localStorage.setItem(type, String(getMetric(type) + 1));
+        }
+
+        function synchronizeUI() {
+            resetUsageOnNewDay();
+            const normalUses = getMetric('promptify_usage_metric');
+            const proUses = getMetric('promptify_pro_model_metric');
+            const selectedEngine = el.aiEngine.value;
+
+            el.quotaPip.className = 'quota-pip';
+
+            if (accountTier === 'pro') {
+                el.multiPrompt.disabled = false;
+                el.proEngineOption.disabled = false;
+                el.proBadge.style.display = 'none';
+
+                if (selectedEngine === 'pro') {
+                    const rem = Math.max(0, PRO_MODEL_DAILY_MAX - proUses);
+                    el.usageHint.textContent = `Pro Engine: ${rem} / ${PRO_MODEL_DAILY_MAX} left`;
+                    if (rem === 0) el.quotaPip.classList.add('empty');
+                    else if (rem <= 15) el.quotaPip.classList.add('warn');
+                    el.submitBtn.disabled = rem === 0;
+                    el.submitBtnText.textContent = rem === 0 ? 'Daily Pro Limit Reached' : 'Weld Prompt';
+                } else {
+                    el.usageHint.textContent = 'Standard Engine: Unlimited';
+                    el.submitBtn.disabled = false;
+                    el.submitBtnText.textContent = 'Weld Prompt';
+                }
+            } else {
+                el.multiPrompt.disabled = true;
+                el.multiPrompt.checked = false;
+                el.proEngineOption.disabled = true;
+                el.proBadge.style.display = 'inline-block';
+                el.aiEngine.value = 'normal';
+
+                const rem = Math.max(0, FREE_DAILY_MAX - normalUses);
+                el.usageHint.textContent = `${rem} / ${FREE_DAILY_MAX} free welds left`;
+                if (rem === 0) el.quotaPip.classList.add('empty');
+                else if (rem <= 5) el.quotaPip.classList.add('warn');
+                el.submitBtn.disabled = rem === 0;
+                el.submitBtnText.textContent = rem === 0 ? 'Daily Free Limit Reached' : 'Weld Prompt';
+            }
+        }
+
+        el.aiEngine.addEventListener('change', synchronizeUI);
+
+        // ========== PROMPT WELDING (PRESERVED BACKEND API) ==========
+        async function optimizePrompt() {
+            hideInputAlert();
+
+            if (!currentUser && accountTier === 'free') {
+                const normalUses = getMetric('promptify_usage_metric');
+                if (normalUses >= FREE_DAILY_MAX) {
+                    openAuthModal();
+                    return;
+                }
+            }
+
+            const targetAI = el.targetAI.value;
+            const aiEngine = el.aiEngine.value;
+            const userIdea = el.userIdea.value;
+            const matrixMode = el.multiPrompt.checked;
+
+            if (!userIdea.trim()) {
+                showInputAlert('Enter a raw prompt idea before welding.');
+                el.userIdea.focus();
+                return;
+            }
+
+            // Lock controls
+            el.userIdea.disabled = true;
+            el.targetAI.disabled = true;
+            el.aiEngine.disabled = true;
+            el.multiPrompt.disabled = true;
+            el.submitBtn.disabled = true;
+            el.submitBtn.classList.add('loading');
+            el.submitBtnText.textContent = 'Welding...';
+            el.progressRail.classList.add('active');
+            el.outputTelemetry.textContent = 'Compiling prompt...';
+            switchTab('welded');
+
+            try {
+                const response = await fetch('https://promptifybackend.vercel.app/api/hello', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userIdea, targetAI, aiEngine, tier: accountTier, matrixMode })
+                });
+
+                const data = await response.json();
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Compiler request failed.');
+                }
+
+                if (accountTier === 'free') {
+                    incrementMetric('promptify_usage_metric');
+                } else if (accountTier === 'pro' && aiEngine === 'pro') {
+                    incrementMetric('promptify_pro_model_metric');
+                }
+
+                displayWeldedResult(userIdea, data.optimizedPrompt);
+                saveToHistory({
+                    target: targetAI,
+                    engine: aiEngine,
+                    raw: userIdea,
+                    welded: data.optimizedPrompt,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+            } catch (error) {
+                showInputAlert('Weld failed: ' + error.message);
+                el.outputTelemetry.textContent = 'Compilation error';
+            } finally {
+                el.progressRail.classList.remove('active');
+                el.submitBtn.classList.remove('loading');
+                el.userIdea.disabled = false;
+                el.targetAI.disabled = false;
+                el.aiEngine.disabled = false;
+                synchronizeUI();
+            }
+        }
+
+        el.submitBtn.addEventListener('click', optimizePrompt);
+
+        // ========== COPY & MARKDOWN EXPORT ==========
+        function triggerCopyFeedback() {
+            el.copyBtn.classList.add('copied');
+            el.copyBtnText.textContent = 'Copied';
+            if (copyTimer) clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+                el.copyBtn.classList.remove('copied');
+                el.copyBtnText.textContent = 'Copy Prompt';
+            }, 1800);
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                triggerCopyFeedback();
+            } catch (_) {}
+            document.body.removeChild(ta);
+        }
+
+        el.copyBtn.addEventListener('click', () => {
+            if (!lastWelded) return;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(lastWelded).then(triggerCopyFeedback).catch(() => fallbackCopy(lastWelded));
+            } else {
+                fallbackCopy(lastWelded);
+            }
+        });
+
+        el.exportBtn.addEventListener('click', () => {
+            if (!lastWelded) return;
+            const blob = new Blob([lastWelded], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `promptweld-${el.targetAI.value}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // ========== AUTH MODAL & FIREBASE MODULAR FLOW ==========
+        function openAuthModal() {
+            el.modalError.classList.remove('visible');
+            if (currentUser) {
+                el.modalSignedOut.style.display = 'none';
+                el.modalSignedIn.style.display = 'block';
+                el.accountEmail.textContent = currentUser.email;
+                el.accountTierLabel.textContent = accountTier === 'pro' ? 'TIER: PRO SUPPORTER' : 'TIER: FREE';
+            } else {
+                el.modalSignedOut.style.display = 'block';
+                el.modalSignedIn.style.display = 'none';
+            }
+            el.authModal.classList.add('active');
+            el.authModal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeAuthModal() {
+            el.authModal.classList.remove('active');
+            el.authModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function showAuthError(error) {
+            let msg = `Sign in failed (${error.code}): ${error.message}`;
+            if (error.code === 'auth/unauthorized-domain') {
+                msg = "Domain not authorized in Firebase Console (promptifyai-4cb2e -> Authentication -> Settings -> Authorized domains).";
+            }
+            el.modalError.textContent = msg;
+            el.modalError.classList.add('visible');
+        }
+
+        el.authBtn.addEventListener('click', openAuthModal);
+        el.modalCloseBtn.addEventListener('click', closeAuthModal);
+        el.authModal.addEventListener('click', (e) => {
+            if (e.target === el.authModal) closeAuthModal();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && el.authModal.classList.contains('active')) closeAuthModal();
+        });
+
+        el.upgradeBtn.addEventListener('click', () => {
+            if (!currentUser) {
+                openAuthModal();
+            } else {
+                window.open('https://www.buymeacoffee.com/shauyabhinq', '_blank', 'noopener');
+            }
+        });
+
+        el.googleSignInBtn.addEventListener('click', () => {
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+
+            signInWithPopup(auth, provider)
+                .then((result) => {
+                    if (result && result.user) {
+                        currentUser = result.user;
+                        closeAuthModal();
+                        checkProStatus(result.user.email);
+                    }
+                })
+                .catch((error) => {
+                    if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+                        signInWithRedirect(auth, provider).catch(showAuthError);
+                    } else if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+                        return;
+                    } else {
+                        showAuthError(error);
+                    }
+                });
+        });
+
+        el.signOutBtn.addEventListener('click', () => {
+            signOut(auth).then(closeAuthModal);
+        });
+
+        getRedirectResult(auth)
+            .then((result) => {
+                if (result && result.user) {
+                    currentUser = result.user;
+                    closeAuthModal();
+                    checkProStatus(result.user.email);
+                }
+            })
+            .catch(showAuthError);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                el.authLabel.textContent = user.displayName || user.email.split('@')[0];
+                el.authDot.className = 'status-dot online';
+                checkProStatus(user.email);
+            } else {
+                currentUser = null;
+                accountTier = 'free';
+                el.authLabel.textContent = 'Sign In';
+                el.authDot.className = 'status-dot';
+                synchronizeUI();
+            }
+        });
+
+        async function checkProStatus(email) {
+            try {
+                const response = await fetch(`https://promptifybackend.vercel.app/api/check-pro?email=${encodeURIComponent(email)}`);
+                const data = await response.json();
+                accountTier = data.isPro ? 'pro' : 'free';
+            } catch (_) {
+                accountTier = 'free';
+            }
+            if (accountTier === 'pro') {
+                el.authDot.className = 'status-dot pro';
+            }
+            synchronizeUI();
+        }
+
+        // ========== ACTIVE NAV TRACKING ==========
+        const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+        const sections = document.querySelectorAll('main section[id]');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach((link) => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: '-25% 0px -65% 0px' });
+        sections.forEach((sec) => observer.observe(sec));
+
+        // ========== INIT ==========
+        resetUsageOnNewDay();
+        synchronizeUI();
+        updateInputTelemetry();
+        renderHistory();
+    </script>
+</body>
+</html>
